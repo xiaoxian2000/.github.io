@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>恋爱脑测试 · LBTI — 你是哪种恋爱脑？</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg:#f4ece4;
+  --paper:#fffaf3;
+  --ink:#2b2420;
+  --ink-soft:#6f6258;
+  --rose:#d6607a;
+  --rose-deep:#b14260;
+  --rose-soft:#f5d9df;
+  --gold:#c99a4b;
+  --line:#e3d6c8;
+  --shadow:rgba(60,40,30,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  display:flex;justify-content:center;
+  overflow-x:hidden;
+}
+#app{
+  width:100%;max-width:480px;min-height:100vh;
+  background:
+    radial-gradient(circle at 20% 0%, #fbeede 0%, transparent 45%),
+    radial-gradient(circle at 90% 100%, #f3dde0 0%, transparent 40%),
+    var(--bg);
+  position:relative;
+}
+.screen{display:none;padding:0 22px 40px;animation:fade .45s ease;}
+.screen.on{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* 封面 */
+#cover{text-align:center;padding-top:60px;}
+.kicker{
+  display:inline-block;font-size:12px;letter-spacing:3px;
+  color:var(--rose-deep);border:1px solid var(--rose);
+  padding:5px 14px;border-radius:20px;margin-bottom:24px;
+}
+.cover-title{font-size:46px;line-height:1.16;font-weight:800;letter-spacing:1px;margin-bottom:6px;}
+.cover-title em{color:var(--rose-deep);font-style:normal;}
+.cover-sub-en{font-size:15px;letter-spacing:6px;color:var(--gold);font-weight:600;margin-bottom:28px;}
+.heart{font-size:74px;margin:12px 0 24px;display:inline-block;animation:beat 1.5s ease-in-out infinite;}
+@keyframes beat{0%,100%{transform:scale(1);}15%{transform:scale(1.18);}30%{transform:scale(1);}45%{transform:scale(1.12);}}
+.cover-desc{font-size:15px;line-height:2;color:var(--ink-soft);max-width:300px;margin:0 auto 32px;}
+.cover-desc b{color:var(--rose-deep);}
+.btn{
+  display:block;width:100%;border:none;cursor:pointer;
+  font-family:inherit;font-size:17px;font-weight:700;
+  padding:18px;border-radius:18px;transition:transform .12s,box-shadow .2s;
+}
+.btn-primary{background:var(--ink);color:var(--paper);box-shadow:0 8px 22px var(--shadow);}
+.btn-primary:active{transform:scale(.97);}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);font-weight:600;font-size:15px;}
+.cover-meta{margin-top:20px;font-size:12px;color:var(--ink-soft);letter-spacing:1px;}
+
+/* 答题 */
+#quiz{padding-top:22px;}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.q-count{font-size:14px;color:var(--ink-soft);font-weight:600;}
+.q-close{font-size:22px;color:var(--ink-soft);background:none;border:none;cursor:pointer;line-height:1;}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));width:0;border-radius:6px;transition:width .4s ease;}
+
+.tip{
+  background:#2b2420;color:#fbeede;border-radius:12px;
+  padding:10px 14px;font-size:13px;line-height:1.5;
+  margin-bottom:20px;display:flex;align-items:center;gap:8px;
+  box-shadow:0 4px 14px var(--shadow);
+  animation:tipIn .4s ease;
+}
+.tip .dot{
+  flex:0 0 7px;height:7px;border-radius:50%;
+  background:var(--rose);box-shadow:0 0 0 0 rgba(214,96,122,.6);
+  animation:pulse 1.4s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(214,96,122,.6);}
+  70%{box-shadow:0 0 0 8px rgba(214,96,122,0);}
+  100%{box-shadow:0 0 0 0 rgba(214,96,122,0);}
+}
+@keyframes tipIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.tip-spacer{height:20px;}
+.q-tag{
+  display:inline-block;background:var(--ink);color:var(--paper);
+  font-size:13px;font-weight:700;padding:5px 13px;border-radius:9px;
+  margin-bottom:16px;letter-spacing:1px;
+}
+.q-text{font-size:24px;line-height:1.5;font-weight:800;margin-bottom:26px;}
+.opt{
+  display:flex;align-items:center;gap:14px;
+  background:var(--paper);border:1.5px solid var(--line);
+  border-radius:16px;padding:17px 16px;margin-bottom:13px;
+  cursor:pointer;transition:all .15s;
+}
+.opt:active{transform:scale(.985);}
+.opt.pick{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 4px 14px rgba(214,96,122,.2);}
+.opt-key{
+  flex:0 0 32px;height:32px;border-radius:9px;
+  background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;transition:background .15s;
+}
+.opt.pick .opt-key{background:var(--rose-deep);}
+.opt-text{font-size:15.5px;line-height:1.5;font-weight:500;}
+.q-nav{display:flex;gap:12px;margin-top:14px;}
+.q-nav .btn{flex:1;}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+
+/* 加载 */
+#loading{text-align:center;padding-top:34vh;}
+.wand{font-size:62px;display:inline-block;animation:spin 1.2s ease-in-out infinite;}
+@keyframes spin{0%,100%{transform:rotate(-12deg);}50%{transform:rotate(12deg);}}
+.load-text{font-size:17px;color:var(--ink-soft);margin:30px 0 22px;font-weight:600;}
+.load-bar{height:8px;background:var(--line);border-radius:8px;width:75%;margin:0 auto;overflow:hidden;}
+.load-fill{height:100%;background:var(--ink);width:0;transition:width .3s;}
+.load-pct{margin-top:14px;font-size:14px;color:var(--ink-soft);}
+
+/* 结果长图包裹区域 */
+#result{padding-top:16px;}
+#export-wrap {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 16px;
+}
+.r-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:14px;padding: 0 8px;}
+.r-head button{background:none;border:none;font:inherit;color:var(--ink-soft);cursor:pointer;font-weight:600;}
+
+.r-card{
+  background:var(--paper);border-radius:24px;padding:34px 26px;
+  text-align:center;box-shadow:0 12px 30px var(--shadow);border:1px solid var(--line);
+}
+.r-emoji{font-size:80px;line-height:1;margin-bottom:14px;}
+.r-type-cn{font-size:36px;font-weight:800;letter-spacing:1px;}
+.r-code{font-size:20px;letter-spacing:5px;color:var(--rose-deep);font-weight:800;margin:6px 0 4px;}
+.r-code-full{font-size:12px;color:var(--ink-soft);font-style:italic;margin-bottom:18px;}
+.r-oneliner{font-size:15px;line-height:1.8;color:var(--ink);background:var(--rose-soft);border-radius:14px;padding:16px;font-weight:600;}
+.r-section{margin-top:24px; background:var(--paper); padding:20px; border-radius:16px; border:1px solid var(--line);}
+.r-section h3{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:7px;color:var(--ink);}
+.r-section p{font-size:14.5px;line-height:1.8;color:var(--ink-soft);}
+.r-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px; justify-content:center;}
+.r-tag{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;}
+
+.r-pair{margin-top:16px;display:flex;gap:12px;}
+.r-pair>div{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;}
+.r-pair .lbl{font-size:11px;color:var(--ink-soft);margin-bottom:6px;letter-spacing:1px;}
+.r-pair .val{font-size:14px;font-weight:800;}
+.r-pair .good{color:var(--rose-deep);}
+.r-pair .bad{color:var(--ink-soft);}
+
+/* 新增：匹配度模块 */
+.r-match {margin-top: 16px; display: flex; gap: 12px;}
+.r-match > div {flex: 1; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 12px; text-align: center;}
+.m-title {font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;}
+.m-title.good {color: var(--rose-deep);}
+.m-title.bad {color: var(--ink);}
+.m-emoji {font-size: 28px; margin-bottom: 6px;}
+.m-type {font-size: 14px; font-weight: 800; margin-bottom: 6px;}
+.m-desc {font-size: 11px; line-height: 1.5; color: var(--ink-soft);}
+
+.r-quote{margin-top:20px;background:var(--ink);color:var(--paper);border-radius:16px;padding:24px 20px;text-align:center;font-size:15px;line-height:1.7;font-style:italic; font-weight:600;}
+
+.grid-title{font-size:13px;color:var(--ink-soft);text-align:center;margin:36px 0 16px;}
+.grid-title b{color:var(--rose-deep);}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px; padding-bottom:20px;}
+.cell{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;}
+.cell.me{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 3px 10px rgba(214,96,122,.2);}
+.cell .ce{font-size:26px;}
+.cell .cc{font-size:11px;font-weight:800;letter-spacing:1px;margin-top:4px;color:var(--rose-deep);}
+.cell .cn{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+
+.r-actions{margin-top:24px; padding: 0 16px;}
+.r-actions .btn{margin-bottom:12px;}
+.foot{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:30px;letter-spacing:1px;}
+
+/* 截图输出区 */
+#canvas-output {display: none; margin-top: 20px;}
+#canvas-output img {width: 100%; border-radius: 16px; box-shadow: 0 8px 24px var(--shadow);}
+.save-hint {text-align: center; font-size: 13px; color: var(--rose-deep); margin-top: 16px; font-weight: 700; display: none;}
+
+/* 密码门 */
+#gate{
+  position:fixed;inset:0;z-index:99;
+  background:
+    radial-gradient(circle at 20% 0%, #fbeede 0%, transparent 45%),
+    radial-gradient(circle at 90% 100%, #f3dde0 0%, transparent 40%),
+    var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 36px;text-align:center;
+}
+#gate.hide{display:none;}
+.gate-lock{font-size:60px;margin-bottom:18px;}
+.gate-title{font-size:26px;font-weight:800;margin-bottom:8px;}
+.gate-sub{font-size:14px;color:var(--ink-soft);line-height:1.7;margin-bottom:30px;}
+.gate-input{
+  width:100%;max-width:280px;font-family:inherit;
+  font-size:18px;text-align:center;letter-spacing:3px;
+  padding:15px;border:1.5px solid var(--line);border-radius:14px;
+  background:var(--paper);color:var(--ink);outline:none;
+  transition:border-color .2s;
+}
+.gate-input:focus{border-color:var(--rose);}
+.gate-input.err{border-color:var(--rose-deep);animation:shake .35s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+.gate-btn{
+  width:100%;max-width:280px;margin-top:14px;border:none;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:700;padding:15px;
+  border-radius:14px;background:var(--ink);color:var(--paper);
+}
+.gate-btn:active{transform:scale(.97);}
+.gate-msg{font-size:13px;color:var(--rose-deep);margin-top:14px;height:18px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- ===== 密码门 ===== -->
+<div id="gate">
+  <div class="gate-lock">🔒</div>
+  <div class="gate-title">恋爱脑测试 · LBTI</div>
+  <div class="gate-sub">请输入你拿到的访问密码<br>开启你的专属恋爱脑诊断</div>
+  <input id="gateInput" class="gate-input" type="text" inputmode="text"
+         placeholder="输入密码" autocomplete="off"
+         onkeydown="if(event.key==='Enter')checkGate()">
+  <button class="gate-btn" onclick="checkGate()">进入测试 →</button>
+  <div class="gate-msg" id="gateMsg"></div>
+</div>
+
+<div id="app">
+  <section id="cover" class="screen on">
+    <span class="kicker">LBTI · LOVE BRAIN TYPE INDICATOR</span>
+    <div class="heart">💘</div>
+    <h1 class="cover-title">恋爱脑<br><em>16型人格</em>测试</h1>
+    <div class="cover-sub-en">L · B · T · I</div>
+    <p class="cover-desc">你以为你只是<b>谈个恋爱</b>。<br>这28道题会告诉你——<br>你的恋爱脑到底<b>处于什么状态</b>。</p>
+    <button class="btn btn-primary" onclick="startQuiz()">开始测试 →</button>
+    <div class="cover-meta">28 道题 · 约 4 分钟 · 16 种结果</div>
+  </section>
+  
+  <section id="quiz" class="screen">
+    <div class="q-top">
+      <button class="q-close" onclick="backToCover()">✕</button>
+      <span class="q-count" id="qCount">1 / 28</span>
+      <span style="width:22px"></span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div id="tipSlot"><div class="tip-spacer"></div></div>
+    <div class="q-tag" id="qTag">Q1</div>
+    <div class="q-text" id="qText"></div>
+    <div id="qOpts"></div>
+    <div class="q-nav">
+      <button class="btn btn-ghost" id="prevBtn" onclick="prevQ()">← 上一题</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" disabled>下一题 →</button>
+    </div>
+  </section>
+  
+  <section id="loading" class="screen">
+    <div class="wand">🪄</div>
+    <div class="load-text" id="loadText">正在解析你的选择倾向…</div>
+    <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+    <div class="load-pct" id="loadPct">0%</div>
+  </section>
+  
+  <section id="result" class="screen">
+    <div class="r-head" id="r-head-nav">
+      <button onclick="backToCover()">✕ 重测</button>
+      <span style="font-weight:700">深度诊断报告</span>
+      <span style="width:45px"></span>
+    </div>
+    
+    <div id="export-wrap">
+      <div id="resultBody"></div>
+    </div>
+
+    <div id="canvas-output"></div>
+    <div class="save-hint" id="save-hint">↑ 长按上方长图即可保存分享 ↑</div>
+
+    <div class="r-actions" id="action-buttons">
+      <button class="btn btn-primary" onclick="generatePoster()" id="btn-generate">✨ 截取长图 · 分享我的结果</button>
+      <button class="btn btn-ghost" onclick="backToCover()">↺ 再测一次</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   访问密码 —— 想改密码,只改下面引号里的内容即可
+   ============================================================ */
+const ACCESS_PASSWORD = "love2026";
+
+// 本次会话已验证过就直接放行(刷新不用重输)
+if(sessionStorage.getItem('lbti_ok') === '1'){
+  document.getElementById('gate').classList.add('hide');
+}
+function checkGate(){
+  const val = document.getElementById('gateInput').value.trim();
+  const input = document.getElementById('gateInput');
+  const msg = document.getElementById('gateMsg');
+  if(val === ACCESS_PASSWORD){
+    sessionStorage.setItem('lbti_ok','1');
+    document.getElementById('gate').classList.add('hide');
+  }else{
+    input.classList.add('err');
+    msg.textContent = '密码不对，再试一次～';
+    setTimeout(()=>input.classList.remove('err'),400);
+  }
+}
+
+const QUESTIONS = [
+  { q:"喜欢上一个人之后，你通常会怎样？", opts:[ ["想方设法制造偶遇，主动出击","P"], ["默默关注，等对方先开口","W"], ["先把对方社交账号翻个底朝天","F"], ["冷静评估这段感情值不值得开始","L"] ]},
+  { q:"对方半天不回消息，你的第一反应是？", opts:[ ["再发一条问怎么了，坐立不安","X"], ["反复看聊天记录，找自己哪句说错了","C"], ["无所谓，我根本记不住谁没回我消息","L"], ["脑补出十种他不回的可怕剧本","F"] ]},
+  { q:"恋爱里你最舍得花的是？", opts:[ ["时间，随叫随到","A"], ["钱，对方开心就值","A"], ["都舍得，但会留一部分给自己","G"], ["先看对方付出多少，我再决定","G"] ]},
+  { q:"朋友说你对象的坏话，你会？", opts:[ ["当场翻脸维护对象","X"], ["心里难受，但表面笑笑带过","C"], ["认真想想朋友说得对不对","G"], ["更想为对方辩护，他只是被误解了","F"] ]},
+  { q:"你理想的恋爱节奏更接近？", opts:[ ["认定了就快速推进，恨不得明天结婚","A"], ["慢慢来，先把人品看清楚","G"], ["我来推进，对方配合就行","P"], ["对方主导，我跟着走比较省心","W"] ]},
+  { q:"对方身上有个明显的缺点，你会？", opts:[ ["告诉自己他只是还没遇到对的人","F"], ["清楚这是缺点，但选择接受","G"], ["忍不住想帮他改掉","P"], ["默默记下，不说出口","C"] ]},
+  { q:"约会当天对方临时取消，你会？", opts:[ ["秒回没关系，其实失落到不行","C"], ["直接说出自己的不开心","X"], ["立刻改约下一次，主动安排","P"], ["正好，我还乐得清静","L"] ]},
+  { q:"你手机里和对象有关的东西是？", opts:[ ["专属相册、备注、纪念日提醒全套","A"], ["有，但不多，分得清主次","G"], ["甜蜜对话全截图，没事翻出来看","F"], ["几乎没有，感情不靠这些","L"] ]},
+  { q:"上一段感情结束后的你，更可能是？", opts:[ ["大哭大闹，把话全说尽","X"], ["一个人消化，朋友都看不出来","C"], ["很快开始下一段，主动找新的","P"], ["没什么上一段，或者早忘干净了","L"] ]},
+  { q:"你觉得为爱付出，应该是什么样？", opts:[ ["不计回报，付出本身就快乐","A"], ["有来有往才健康","G"], ["我先付出，相信对方会感受到","F"], ["付出之前先算清楚值不值","L"] ]},
+  { q:"看到对象和异性走得有点近，你会？", opts:[ ["当场质问，情绪挂在脸上","X"], ["假装没事，回家自己生闷气","C"], ["主动对他更好，把人争回来","P"], ["不太在意，他乐意我也管不着","L"] ]},
+  { q:"你心中的完美对象，更接近？", opts:[ ["我幻想里那个无所不能的人","F"], ["有优点也有缺点的真实的人","L"], ["需要我去拯救或改变的人","P"], ["会把我宠成小孩的人","W"] ]},
+  { q:"两个人意见不一致时，你最常说？", opts:[ ["听我的，我说的没错","P"], ["我都听你的","W"], ["我们各让一步","G"], ["随便都行，没意见（其实有）","C"] ]},
+  { q:"对方生日，你会？", opts:[ ["提前一个月策划惊喜","A"], ["准备一份用心但不夸张的礼物","G"], ["亲自操办每个细节，主动到底","P"], ["等他说想要什么再准备","W"] ]},
+  { q:"恋爱里你最害怕遇到哪种情况？", opts:[ ["对方突然消失，不给解释","X"], ["我掏心掏肺，换来辜负","A"], ["发现他根本不是我想象的样子","F"], ["在一起久了变得平淡无聊","L"] ]},
+  { q:"暧昧期的你，通常是？", opts:[ ["主动推进，受不了不明不白","P"], ["享受被追的感觉，按兵不动","W"], ["开始脑补两个人的未来","F"], ["等对方先确认，我才敢回应","W"] ]},
+  { q:"对方惹你生气了，你会？", opts:[ ["马上爆发，让他知道我多生气","X"], ["冷战，但其实在等他主动哄","W"], ["主动找他谈，把问题解决掉","P"], ["憋着，反正说了也没用","C"] ]},
+  { q:"你怎么看恋爱里要留一手这件事？", opts:[ ["做不到，喜欢就是全部交出去","A"], ["认同，留一手是保护自己","G"], ["从没想过，爱了就爱了","F"], ["必须的，感情也要风险管理","L"] ]},
+  { q:"对象需要你，但你正忙着重要的事，你会？", opts:[ ["立刻放下手头的事冲过去","A"], ["先把自己的事处理完再回应","G"], ["边焦虑边赶过去，两头都想顾","P"], ["让他等等，他应该能理解","W"] ]},
+  { q:"你多久会想起正在喜欢或交往的人？", opts:[ ["几乎无时无刻，脑子里全是他","F"], ["想起来会开心，但不影响我做事","L"], ["有点想，又不太敢主动联系","W"], ["说实话，不太想得起来","C"] ]},
+  { q:"对方说今天有点累，你的反应是？", opts:[ ["立刻嘘寒问暖，安排好一切","A"], ["关心一句，让他自己休息","G"], ["主动跑过去照顾他","P"], ["哦，那你早点睡","C"] ]},
+  { q:"恋爱中你更在意的是？", opts:[ ["对方有没有把我放在第一位","A"], ["两个人是不是都过得舒服","G"], ["他是不是我想象中的理想型","F"], ["这段关系会不会拖累我自己","L"] ]},
+  { q:"如果对方提出分手，你的第一反应？", opts:[ ["情绪当场失控，要他说清楚","X"], ["平静答应，回去自己慢慢难受","C"], ["主动挽回，想尽办法留住他","P"], ["等他改主意，迟迟走不出来","W"] ]},
+  { q:"对方一句话戳到你痛处，你会？", opts:[ ["立刻回击，绝不咽下这口气","X"], ["沉默下来，自己反复咀嚼那句话","C"], ["当场表现得很受伤，让他看见","X"], ["假装没听见，心里却记很久","C"] ]},
+  { q:"和对象吵架后，先低头的通常是？", opts:[ ["我，受不了冷战的气氛","P"], ["等他，我才不主动","W"], ["看情况，谁错谁先道歉","G"], ["可能就这样冷下去，懒得修复","C"] ]},
+  { q:"对方迟到了半小时还没解释，你会？", opts:[ ["直接发火，让他知道我等得多烦","X"], ["不说，但全程黑脸给他看","X"], ["主动问他是不是出什么事了","P"], ["无所谓，我自己也没多准时","L"] ]},
+  { q:"别人说你恋爱脑，你的反应是？", opts:[ ["确实，我认，爱了就是会上头","A"], ["有一点，但我还拎得清","G"], ["他们不懂，我那是深情","F"], ["我？恋爱脑？怕是认错人了","L"] ]},
+  { q:"测完这套题，你心里想的是？", opts:[ ["有点怕，怕它测得太准","X"], ["希望结果说我不算恋爱脑","C"], ["想立刻把链接发给那个人","P"], ["就图一乐，本来也没多在意","L"] ]}
+];
+
+/* 增加 match 和 clash 匹配逻辑 */
+const TYPES = {
+  "PAFX":{emoji:"🔥",cn:"飞蛾型",code:"PAFX",full:"Pursue·Allin·Fantasy·eXplode",
+    one:"你是那种……明知道前面是火坑，也要亲自跳下去试试温度的人。",
+    why:"你一旦动心就全速前进，自带美颜滤镜，付出不怎么计较成本，但遇到委屈也缺乏缓冲。你的感情浓烈且直接，只是这种高强度的投入，往往容易超出对方的承受范围。",
+    tags:["主动到刹不住车","重度滤镜依赖","情绪零延迟"],
+    quote:"我可以为你做很多事，除了及时止损。", good:"敢爱敢恨、有勇气", bad:"容易把对方过度理想化",
+    match: {code: "PALC", name:"项目经理型", reason:"他足够稳定，能兜住你所有的情绪溃堤。"},
+    clash: {code: "PGLX", name:"博弈型", reason:"他算计得太清，你会觉得真心被践踏。"}
+  },
+  "PAFC":{emoji:"🌪️",cn:"自我感动型",code:"PAFC",full:"Pursue·Allin·Fantasy·Calm",
+    one:"你是那种……在心里演完了一整部苦情剧，对方却根本没买票进场的人。",
+    why:"你习惯主动投入，也喜欢在心里构建美好的愿景，但往往将真实的情绪和诉求自我消化。你在脑海里预演了对方感动的场景，但在现实中可能缺乏有效的沟通。",
+    tags:["大型付出现场","脑内小剧场","委屈自产自销"],
+    quote:"我对你这么好，你怎么会看不见呢。", good:"体贴、耐心", bad:"容易陷入付出感陷阱",
+    match: {code: "WGLC", name:"绝缘体型", reason:"他的绝对理智，能把你从幻想拉回现实。"},
+    clash: {code: "WGFX", name:"忽明忽暗型", reason:"他的若即若离，会把你耗得心力交瘁。"}
+  },
+  "PALX":{emoji:"⚡",cn:"掌控型",code:"PALX",full:"Pursue·Allin·Lucid·eXplode",
+    one:"你是那种……嘴上嫌弃对方一身毛病，但真吵起架来绝不松手的人。",
+    why:"你行动力强，不戴滤镜，能清楚地看到关系中的现实问题。但由于你投入程度深，一旦发现偏差，往往会采取比较强势的施压或争执来试图修正。",
+    tags:["看人精准","攻势凌厉","吵架绝不过夜"],
+    quote:"我不是不讲道理，我只是怕一讲道理问题就失控了。", good:"现实、执行力强", bad:"边界感容易模糊",
+    match: {code: "WALC", name:"守夜人型", reason:"他的包容和长情，能软化你的强势。"},
+    clash: {code: "PALX", name:"掌控型", reason:"一山不容二虎，天天都在争夺话语权。"}
+  },
+  "PALC":{emoji:"🛠️",cn:"项目经理型",code:"PALC",full:"Pursue·Allin·Lucid·Calm",
+    one:"你是那种……谈恋爱像在带项目，连对方的缺点都要列成表格去优化的人。",
+    why:"你主动、投入、清醒且情绪稳定。你习惯将关系中的问题视为需要被解决的“障碍”，并亲力亲为去处理。你很少在感情中崩溃，因为你把自己活成了总负责人。",
+    tags:["关系承包商","漏洞修补者","情绪安全帽"],
+    quote:"你只管往前走，路上的坑我来填。", good:"成熟、可靠", bad:"过度承揽责任，容易疲惫",
+    match: {code: "PAFX", name:"飞蛾型", reason:"他给你热烈的爱，你给他安稳的底。"},
+    clash: {code: "WGFX", name:"忽明忽暗型", reason:"你最讨厌无法量化和控制的变量。"}
+  },
+  "PGFX":{emoji:"🎢",cn:"过山车型",code:"PGFX",full:"Pursue·Guard·Fantasy·eXplode",
+    one:"你是那种……油门和刹车一起踩，把自己和对方都折腾得晕车的人。",
+    why:"你渴望靠近却又带有防备心。在主动出击的同时，你又会下意识地保留退路。你给这段关系加上了幻想的滤镜，但只要现实稍有不如意，情绪就容易产生剧烈波动。",
+    tags:["进三步退两步","半透明滤镜","情绪起伏大"],
+    quote:"我想靠近你，但你最好别靠太近。", good:"具备自我保护意识", bad:"状态不稳定，沟通成本高",
+    match: {code: "WGLC", name:"绝缘体型", reason:"他像一块石头，不管你怎么作他都岿然不动。"},
+    clash: {code: "PAFX", name:"飞蛾型", reason:"他的全速撞击，会彻底击碎你的安全感。"}
+  },
+  "PGFC":{emoji:"🎭",cn:"资深暗恋型",code:"PGFC",full:"Pursue·Guard·Fantasy·Calm",
+    one:"你是那种……连以后孩子在哪上学都想好了，现实里却连对方微信都没加的人。",
+    why:"你愿意释放好感，但绝不全盘托出。你的很多感情活动发生在大脑的幻想中，但在现实层面，你往往选择克制和隐忍。暧昧或单向关注是你感到安全的区域。",
+    tags:["主动但不承认","幻想型恋人","真心话静音"],
+    quote:"我喜欢你，但这目前只是我一个人的事。", good:"细腻、克制", bad:"容易错过现实的反馈",
+    match: {code: "PGLC", name:"清醒猎手型", reason:"他懂得在恰当的时机，温和地拉你出局。"},
+    clash: {code: "WAFC", name:"退让型", reason:"两个都不敢开口的人，只能演默剧。"}
+  },
+  "PGLX":{emoji:"🗡️",cn:"博弈型",code:"PGLX",full:"Pursue·Guard·Lucid·eXplode",
+    one:"你是那种……随身带着算盘谈恋爱，一旦觉得账算不平就当场翻脸的人。",
+    why:"你主动、清醒且懂得留存底牌。你能敏锐察觉对方的意图，也愿意在感情中投入筹码。但由于你对关系的平衡非常敏感，一旦感到付出与回报不对等，你的情绪反弹会非常直接。",
+    tags:["底牌从不全亮","及时止损机制","翻脸速度快"],
+    quote:"我可以让你赢，但你别让我觉得我在吃亏。", good:"清醒、不易盲从", bad:"有时过于计较得失",
+    match: {code: "WGLC", name:"绝缘体型", reason:"大家摊牌打明牌，不玩虚的，效率极高。"},
+    clash: {code: "PGLX", name:"博弈型", reason:"互相算计，这段感情比职场还累。"}
+  },
+  "PGLC":{emoji:"♟️",cn:"清醒猎手型",code:"PGLC",full:"Pursue·Guard·Lucid·Calm",
+    one:"你是那种……就算遇到再喜欢的人，也绝不把副驾驶方向盘交出去的人。",
+    why:"你具备明确的边界感，虽然会主动追求，但始终保持理智的克制。你看得清局势、能控制投入比例，并且很少受到极端情绪的干扰。你享受关系带来的愉悦，但不会失去自我。",
+    tags:["主动但不上头","方向盘焊死","情绪稳如磐石"],
+    quote:"我爱你，但在这个排序里，我自己永远在前面。", good:"独立、分寸感强", bad:"防备心重，较难建立深层信任",
+    match: {code: "PGFC", name:"资深暗恋型", reason:"你能看破他的小心思，并给予安全的引导。"},
+    clash: {code: "WAFX", name:"等爱炸毛型", reason:"他需要无底线的偏爱，这触碰了你的雷区。"}
+  },
+  "WAFX":{emoji:"💔",cn:"等爱炸毛型",code:"WAFX",full:"Wait·Allin·Fantasy·eXplode",
+    one:"你是那种……什么都不说就等着对方来猜，猜不中自己又开始生闷气的人。",
+    why:"你在行为上偏向被动，但在心理上却投入极深。你习惯用滤镜去看待对方，期待对方能自动识别并满足你的需求。当现实产生落差时，你往往会用较为激烈的情绪来表达不满。",
+    tags:["被动的高投入","期待全知全能","积怨型爆发"],
+    quote:"我什么要求都没有，我只要求你主动一点点。", good:"情感专一", bad:"对伴侣的隐性期待过高",
+    match: {code: "PALC", name:"项目经理型", reason:"他执行力强，能主动识别并满足你的需求。"},
+    clash: {code: "WGLC", name:"绝缘体型", reason:"你的作闹在他眼里就像空气，拳拳打在棉花上。"}
+  },
+  "WAFC":{emoji:"🥀",cn:"习惯性退让型",code:"WAFC",full:"Wait·Allin·Fantasy·Calm",
+    one:"你是那种……就算受了天大的委屈，第一反应也是帮对方找借口的人。",
+    why:"你被动、全情投入，并且习惯将情绪内化。在关系中，你容易将对方的优先级置于自己之上，遇到冲突时，你倾向于自我妥协和默默承受。",
+    tags:["默默承受者","过度包容","委屈从不出声"],
+    quote:"你不用特意回头，我在原地等就好。", good:"温柔、包容力强", bad:"容易自我边缘化",
+    match: {code: "PGLC", name:"清醒猎手型", reason:"他懂得尊重边界，不会因为你的退让而得寸进尺。"},
+    clash: {code: "PALX", name:"掌控型", reason:"你会被压制得喘不过气，彻底失去话语权。"}
+  },
+  "WALX":{emoji:"🌋",cn:"忍耐清算型",code:"WALX",full:"Wait·Allin·Lucid·eXplode",
+    one:"你是那种……平时看着脾气极好，其实心里有个记账本，攒够了就直接绝交的人。",
+    why:"你虽然被动且投入，但对关系中的现实问题看得很清楚。你习惯将不满压抑在心里进行“记账”，而不是在当下解决。这种长期的忍耐一旦达到临界点，往往会引发总爆发。",
+    tags:["忍耐力极高","清醒地憋着","到点总清算"],
+    quote:"我之前忍了很久，现在轮到你听我说。", good:"观察力强、包容度大", bad:"缺乏日常沟通，习惯攒账",
+    match: {code: "PALC", name:"项目经理型", reason:"他能在你记账之前，就把问题修好。"},
+    clash: {code: "PGLX", name:"博弈型", reason:"他不断的试探，会加速引爆你的炸药包。"}
+  },
+  "WALC":{emoji:"🕯️",cn:"守夜人型",code:"WALC",full:"Wait·Allin·Lucid·Calm",
+    one:"你是那种……明明早就看到了南墙，但非要走过去撞一下才肯回头的人。",
+    why:"你被动、投入、清醒且情绪稳定。你对这段关系的走向有客观的认知，既不抱有虚幻的期待，也不做情绪化的挣扎。你只是选择安静地留在原地，看着事情自然发展。",
+    tags:["看清结局还在等","不吵不闹","沉默的陪伴"],
+    quote:"我知道这条路通向哪，但我选择陪你走完。", good:"沉稳、长情", bad:"容易陷入无意义的消耗",
+    match: {code: "PALX", name:"掌控型", reason:"他的强势能带着你往前走，打破僵局。"},
+    clash: {code: "WGFX", name:"忽明忽暗型", reason:"他的飘忽不定会把你仅存的耐心耗尽。"}
+  },
+  "WGFX":{emoji:"🌗",cn:"忽明忽暗型",code:"WGFX",full:"Wait·Guard·Fantasy·eXplode",
+    one:"你是那种……想让人靠近又浑身带刺，把防备心当成了自我保护的人。",
+    why:"你被动且有所保留，大部分时间依靠对感情的幻想来维系兴趣。你在心理上渴望关注，但在行为上却拒绝主动，并经常用情绪化的方式去测试对方的底线。",
+    tags:["被动又防备","靠幻想续命","情绪代替沟通"],
+    quote:"如果你真的在乎，就应该能猜到我在想什么。", good:"有边界感", bad:"防御机制过重，沟通效率低",
+    match: {code: "PALC", name:"项目经理型", reason:"他像个拆弹专家，能剥开你的刺看到你的需求。"},
+    clash: {code: "WAFX", name:"等爱炸毛型", reason:"两个都在等别人哄的人，最后只能冷战到死。"}
+  },
+  "WGFC":{emoji:"☁️",cn:"精神恋爱型",code:"WGFC",full:"Wait·Guard·Fantasy·Calm",
+    one:"你是那种……觉得现实里谈恋爱太麻烦，宁愿在脑子里自己嗑CP的人。",
+    why:"你习惯被动、留有余地，并且情绪平稳。相比于处理现实关系中琐碎的摩擦，你更倾向于在安全的大脑空间里体验感情的起伏。在现实生活中，你往往表现得非常随缘。",
+    tags:["脑内恋爱满级","现实全程随缘","情绪无波澜"],
+    quote:"在我的想象里我们已经很好了，没必要拿到现实里添乱。", good:"内心自洽、不纠缠", bad:"缺乏现实层面的互动",
+    match: {code: "WGLC", name:"绝缘体型", reason:"你们互不干涉，像两个在同一个房间里各自看书的人。"},
+    clash: {code: "PAFX", name:"飞蛾型", reason:"他过于灼热的爱，对你来说是一种严重的打扰。"}
+  },
+  "WGLX":{emoji:"🧊",cn:"傲娇防御型",code:"WGLX",full:"Wait·Guard·Lucid·eXplode",
+    one:"你是那种……嘴上永远说着“我无所谓”，其实心里比谁都在意对方态度的人。",
+    why:"你不主动、有明确底线并且看得很透彻。你习惯用冷漠和防备来掩饰内心的在意，但如果对方的行为触碰了你的敏感区，你累积的情绪就会直接表现为脾气。",
+    tags:["嘴硬心软","防御值拉满","该炸的时候照炸"],
+    quote:"我没生气。（深呼吸）我真的没生气。", good:"清醒、自尊心强", bad:"用冷漠掩盖真实的诉求",
+    match: {code: "PALC", name:"项目经理型", reason:"他从不吃你傲娇那一套，直接看穿你的软肋。"},
+    clash: {code: "PGLX", name:"博弈型", reason:"互相揣测不退让，最后双双冻死在冰川期。"}
+  },
+  "WGLC":{emoji:"🌙",cn:"恋爱绝缘体型",code:"WGLC",full:"Wait·Guard·Lucid·Calm",
+    one:"你是那种……不管别人爱得多死去活来，你只关心自己明天KPI完没完成的人。",
+    why:"你被动、留余地、清醒且情绪稳定。你不主动追、不上头、不幻想、不爆发，甚至对亲密关系本身有一定的防御机制。你倾向于通过逻辑来评估关系的价值，从不依赖它。",
+    tags:["全场最清醒","稳如一块石头","重逻辑轻情绪"],
+    quote:"我可以处理好亲密关系，前提是它不能干扰我的正常生活。", good:"独立、清醒、零内耗", bad:"显得过于理智，缺乏情感共鸣",
+    match: {code: "WGFC", name:"精神恋爱型", reason:"低功耗的相处模式，你们在一起就是绝对的放松。"},
+    clash: {code: "WAFX", name:"等爱炸毛型", reason:"他需要海量的情绪价值，而你的账号里余额不足。"}
+  }
+};
+
+const TIPS = {
+  3 : "刚刚这几题的选择，呈现出了明显的倾向性。",
+  8 : "遇到特定情境时，你的行为模式开始发生偏移。",
+  13: "答题进度过半，你的防御机制比想象中明显。",
+  18: "这几道题的真实意图，你应该已经察觉到了。",
+  23: "还剩最后几题，你的得分分布已经基本成型。",
+  26: "马上出结果。无论测出什么，客观面对就好。"
+};
+
+let curQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  curQ=0; answers.fill(null);
+  show('quiz'); renderQ();
+}
+function backToCover(){ show('cover'); }
+
+function renderQ(){
+  const item = QUESTIONS[curQ];
+  document.getElementById('qCount').textContent = (curQ+1)+' / '+QUESTIONS.length;
+  document.getElementById('qTag').textContent = 'Q'+(curQ+1);
+  document.getElementById('qText').textContent = item.q;
+  document.getElementById('barFill').style.width = (curQ/QUESTIONS.length*100)+'%';
+  
+  const slot=document.getElementById('tipSlot');
+  if(TIPS[curQ]){
+    slot.innerHTML='<div class="tip"><span class="dot"></span><span>'+TIPS[curQ]+'</span></div>';
+  }else{
+    slot.innerHTML='<div class="tip-spacer"></div>';
+  }
+  
+  const box = document.getElementById('qOpts');
+  box.innerHTML='';
+  const keys=['A','B','C','D'];
+  item.opts.forEach((o,i)=>{
+    const div=document.createElement('div');
+    div.className='opt'+(answers[curQ]===i?' pick':'');
+    div.innerHTML='<div class="opt-key">'+keys[i]+'</div><div class="opt-text">'+o[0]+'</div>';
+    div.onclick=()=>{ answers[curQ]=i; renderQ(); };
+    box.appendChild(div);
+  });
+  
+  document.getElementById('prevBtn').style.visibility = curQ===0?'hidden':'visible';
+  const nextBtn=document.getElementById('nextBtn');
+  nextBtn.disabled = answers[curQ]===null;
+  nextBtn.textContent = curQ===QUESTIONS.length-1 ? '看结果 ✨' : '下一题 →';
+}
+
+function prevQ(){ if(curQ>0){curQ--;renderQ();} }
+function nextQ(){
+  if(answers[curQ]===null) return;
+  if(curQ<QUESTIONS.length-1){ curQ++; renderQ(); }
+  else runLoading();
+}
+
+const LOAD_MSG=["正在解析你的选择倾向…","提取行为模式…","计算维度占比…","生成深度诊断报告…"];
+function runLoading(){
+  show('loading');
+  let p=0, mi=0;
+  document.getElementById('loadText').textContent=LOAD_MSG[0];
+  const timer=setInterval(()=>{
+    p+=Math.random()*9+3;
+    if(p>=100){p=100;clearInterval(timer);setTimeout(showResult,400);}
+    document.getElementById('loadFill').style.width=p+'%';
+    document.getElementById('loadPct').textContent=Math.floor(p)+'%';
+    const ni=Math.min(LOAD_MSG.length-1,Math.floor(p/26));
+    if(ni!==mi){mi=ni;document.getElementById('loadText').textContent=LOAD_MSG[ni];}
+  },200);
+}
+
+function calcType(){
+  const score={P:0,W:0,A:0,G:0,F:0,L:0,X:0,C:0};
+  answers.forEach((ai,qi)=>{
+    score[QUESTIONS[qi].opts[ai][1]]++;
+  });
+  return (score.P>=score.W?'P':'W')+
+         (score.A>=score.G?'A':'G')+
+         (score.F>=score.L?'F':'L')+
+         (score.X>=score.C?'X':'C');
+}
+
+let myCode='';
+
+function showResult(){
+  myCode=calcType();
+  const t=TYPES[myCode];
+  const body=document.getElementById('resultBody');
+  
+  // 生成底部的 16 宫格
+  let cells='';
+  Object.values(TYPES).forEach(tp=>{
+    cells+='<div class="cell'+(tp.code===myCode?' me':'')+'">'+
+      '<div class="ce">'+tp.emoji+'</div>'+
+      '<div class="cc">'+tp.code+'</div>'+
+      '<div class="cn">'+tp.cn+'</div></div>';
+  });
+
+  // 获取匹配对象的数据
+  const matchType = TYPES[t.match.code];
+  const clashType = TYPES[t.clash.code];
+  
+  // 拼接长篇结果内容（包含匹配模块）
+  body.innerHTML=`
+    <div class="r-card">
+      <div class="r-emoji">${t.emoji}</div>
+      <div class="r-type-cn">${t.cn}</div>
+      <div class="r-code">${t.code}</div>
+      <div class="r-code-full">${t.full}</div>
+      <div class="r-oneliner">${t.one}</div>
+    </div>
+    
+    <div class="r-section">
+      <h3>✦ 为什么你是「${t.cn}」</h3>
+      <p>${t.why}</p>
+      <div class="r-tags">${t.tags.map(x=>'<span class="r-tag"># '+x+'</span>').join('')}</div>
+      
+      <div class="r-pair">
+        <div><div class="lbl">你的恋爱优势</div><div class="val good">${t.good}</div></div>
+        <div><div class="lbl">需要注意</div><div class="val bad">${t.bad}</div></div>
+      </div>
+    </div>
+
+    <div class="r-match">
+      <div>
+        <div class="m-title good">💖 天选伴侣</div>
+        <div class="m-emoji">${matchType.emoji}</div>
+        <div class="m-type">${t.match.name}</div>
+        <div class="m-desc">${t.match.reason}</div>
+      </div>
+      <div>
+        <div class="m-title bad">💥 见光死</div>
+        <div class="m-emoji">${clashType.emoji}</div>
+        <div class="m-type">${t.clash.name}</div>
+        <div class="m-desc">${t.clash.reason}</div>
+      </div>
+    </div>
+    
+    <div class="r-quote">${t.quote}</div>
+    
+    <div class="grid-title">共 16 种恋爱脑 · 你是 <b>${t.cn} ${t.code}</b></div>
+    <div class="grid">${cells}</div>
+  `;
+  show('result');
+}
+
+// 截图功能：隐形将 #export-wrap 区域转换为图片
+function generatePoster(){
+  const btn = document.getElementById('btn-generate');
+  btn.textContent = "正在生成长图...";
+  btn.disabled = true;
+
+  const node = document.getElementById('export-wrap');
+  
+  html2canvas(node, { 
+    scale: 2, // 保证长图清晰度
+    backgroundColor: '#f4ece4',
+    useCORS: true
+  }).then(canvas => {
+    // 隐藏原始 DOM
+    node.style.display = 'none';
+    
+    // 显示生成的图片
+    const output = document.getElementById('canvas-output');
+    output.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = canvas.toDataURL("image/png");
+    output.appendChild(img);
+    
+    output.style.display = 'block';
+    document.getElementById('save-hint').style.display = 'block';
+    
+    // 隐藏头部导航和按钮，让页面看起来就是一张图
+    document.getElementById('r-head-nav').style.display = 'none';
+    document.getElementById('action-buttons').style.display = 'none';
+    
+  }).catch(err => {
+    console.error("长图生成失败", err);
+    btn.textContent = "生成失败，请重试";
+    btn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
